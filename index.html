@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinkedIn Engage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --teal:        #005456;
+      --teal-dark:   #003c3e;
+      --teal-light:  #e6f0f0;
+      --yellow:      #FFC228;
+      --yellow-dark: #e6a800;
+      --bg:          #f2f4f3;
+      --card:        #ffffff;
+      --text:        #1a1a1a;
+      --muted:       #6b7280;
+      --border:      #e0e5e4;
+      --danger:      #d63f3f;
+      --radius:      10px;
+      --shadow:      0 1px 3px rgba(0,0,0,.07), 0 4px 12px rgba(0,0,0,.05);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--teal);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -.2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); }
+
+    nav { display: flex; gap: 4px; }
+
+    nav button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: rgba(255,255,255,.65);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 6px;
+      transition: all .15s;
+    }
+    nav button:hover { color: #fff; background: rgba(255,255,255,.1); }
+    nav button.active { color: #fff; background: rgba(255,255,255,.15); }
+
+    /* ── Layout ── */
+    main { max-width: 820px; margin: 0 auto; padding: 28px 20px 60px; }
+
+    .view { display: none; }
+    .view.visible { display: block; }
+
+    /* ── Setup Banner ── */
+    .setup-banner {
+      background: #fff8e6;
+      border: 1.5px solid var(--yellow);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      display: none;
+    }
+    .setup-banner.show { display: block; }
+    .setup-banner h4 { font-size: 13px; font-weight: 600; color: #7a5200; margin-bottom: 6px; }
+    .setup-banner p { font-size: 12.5px; color: #7a5200; line-height: 1.5; }
+    .setup-banner .url-row { display: flex; gap: 8px; margin-top: 10px; }
+    .setup-banner input {
+      flex: 1;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-family: 'Inter', sans-serif;
+      border: 1.5px solid #f5d980;
+      border-radius: 6px;
+      outline: none;
+    }
+    .setup-banner input:focus { border-color: var(--yellow-dark); }
+    .setup-banner .save-url-btn {
+      padding: 7px 14px;
+      background: var(--teal);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    /* ── Streak Widget ── */
+    .streak-row {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .streak-ring-wrap { position: relative; width: 100px; height: 100px; flex-shrink: 0; }
+    .streak-ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+
+    .streak-ring-bg {
+      fill: none;
+      stroke: var(--teal-light);
+      stroke-width: 8;
+    }
+    .streak-ring-fill {
+      fill: none;
+      stroke: var(--yellow);
+      stroke-width: 8;
+      stroke-linecap: round;
+      transition: stroke-dashoffset .6s cubic-bezier(.4,0,.2,1);
+    }
+
+    .streak-number {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .streak-num { font-size: 30px; font-weight: 800; color: var(--teal); }
+    .streak-label-small { font-size: 10px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-top: 1px; }
+
+    .streak-meta h2 { font-size: 22px; font-weight: 700; color: var(--teal); margin-bottom: 4px; }
+    .streak-meta p { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+    .streak-meta .last-date { font-weight: 600; color: var(--text); }
+
+    .already-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e8f5e9;
+      color: #2e7d32;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-top: 8px;
+    }
+
+    /* ── Filter Bar ── */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .filter-chip {
+      padding: 5px 14px;
+      font-size: 12.5px;
+      font-weight: 500;
+      font-family: 'Inter', sans-serif;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .15s;
+      white-space: nowrap;
+    }
+    .filter-chip:hover { border-color: var(--teal); color: var(--teal); }
+    .filter-chip.active { border-color: var(--teal); background: var(--teal); color: #fff; }
+
+    /* ── CTA ── */
+    .cta-card { padding: 22px 24px; margin-bottom: 16px; }
+
+    .batch-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .batch-count { font-size: 13.5px; color: var(--muted); }
+    .batch-count strong { color: var(--text); font-weight: 600; }
+
+    .preview-toggle {
+      font-size: 12.5px;
+      color: var(--teal);
+      font-weight: 500;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: 'Inter', sans-serif;
+    }
+    .preview-toggle:hover { text-decoration: underline; }
+
+    .batch-preview {
+      display: none;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .batch-preview.open { display: flex; }
+
+    .profile-chip {
+      background: var(--teal-light);
+      color: var(--teal-dark);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .open-btn {
+      width: 100%;
+      padding: 15px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      background: var(--yellow);
+      color: var(--teal-dark);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      letter-spacing: -.1px;
+      transition: background .15s, transform .1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .open-btn:hover { background: var(--yellow-dark); }
+    .open-btn:active { transform: scale(.99); }
+    .open-btn:disabled { opacity: .5; cursor: default; }
+
+    .open-btn .btn-icon { font-size: 17px; }
+
+    /* ── Activity Log ── */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px 0;
+    }
+    .section-title { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+
+    .log-table { width: 100%; border-collapse: collapse; }
+    .log-table th {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      padding: 10px 20px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .log-table td {
+      font-size: 13px;
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .log-table tr:last-child td { border-bottom: none; }
+    .log-table .date-col { font-weight: 600; white-space: nowrap; color: var(--text); width: 110px; }
+    .log-table .streak-col { width: 80px; text-align: center; }
+    .streak-badge {
+      display: inline-flex;
+      align-items: center;
+      background: var(--teal);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+    .profiles-list { color: var(--muted); line-height: 1.55; }
+    .profiles-list strong { color: var(--text); font-weight: 600; }
+
+    .empty-log { padding: 32px 20px; text-align: center; color: var(--muted); font-size: 13.5px; }
+
+    /* ── Loading ── */
+    .loading-state { padding: 48px 20px; text-align: center; color: var(--muted); font-size: 14px; }
+    .spinner {
+      width: 24px; height: 24px; border: 2.5px solid var(--border);
+      border-top-color: var(--teal); border-radius: 50%;
+      animation: spin .7s linear infinite; margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Manage View ── */
+    .manage-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 180px;
+      padding: 8px 14px;
+      font-size: 13.5px;
+      font-family: 'Inter', sans-serif;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+      background: var(--card);
+      transition: border-color .15s;
+    }
+    .search-input:focus { border-color: var(--teal); }
+
+    .add-btn {
+      padding: 8px 18px;
+      background: var(--teal);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background .15s;
+    }
+    .add-btn:hover { background: var(--teal-dark); }
+
+    .profiles-count { font-size: 13px; color: var(--muted); font-weight: 500; }
+
+    .manage-table { width: 100%; border-collapse: collapse; }
+    .manage-table th {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      padding: 10px 16px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .manage-table td {
+      font-size: 13px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .manage-table tr:last-child td { border-bottom: none; }
+    .manage-table tr:hover td { background: #fafbfa; }
+
+    .type-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 20px;
+      text-transform: capitalize;
+    }
+    .type-badge.profile { background: var(--teal-light); color: var(--teal-dark); }
+    .type-badge.hashtag { background: #ede9ff; color: #5b3fa0; }
+
+    .cat-badge {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 20px;
+      background: #f0f0f0;
+      color: var(--muted);
+    }
+
+    .action-btn {
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: 'Inter', sans-serif;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all .12s;
+      border: 1.5px solid transparent;
+    }
+    .edit-btn { background: var(--teal-light); color: var(--teal); border-color: transparent; }
+    .edit-btn:hover { background: var(--teal); color: #fff; }
+    .del-btn  { background: #fbeaea; color: var(--danger); border-color: transparent; margin-left: 6px; }
+    .del-btn:hover  { background: var(--danger); color: #fff; }
+
+    .last-opened { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+    .table-scroll { overflow-x: auto; }
+
+    .empty-manage { padding: 48px 20px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .empty-manage strong { display: block; font-size: 16px; color: var(--text); margin-bottom: 6px; }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.45);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 200;
+      padding: 20px;
+      display: none;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border-radius: 12px;
+      width: 100%; max-width: 480px;
+      box-shadow: 0 8px 40px rgba(0,0,0,.18);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      background: var(--teal);
+      padding: 16px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-header h3 { font-size: 15px; font-weight: 700; color: #fff; }
+    .modal-close {
+      background: none; border: none; color: rgba(255,255,255,.7);
+      font-size: 20px; cursor: pointer; line-height: 1; padding: 0;
+    }
+    .modal-close:hover { color: #fff; }
+
+    .modal-body { padding: 20px; }
+
+    .form-row { margin-bottom: 14px; }
+    .form-row label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 5px; }
+    .form-row input, .form-row select, .form-row textarea {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      font-family: 'Inter', sans-serif;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      outline: none;
+      transition: border-color .15s;
+      color: var(--text);
+    }
+    .form-row input:focus, .form-row select:focus, .form-row textarea:focus { border-color: var(--teal); }
+    .form-row textarea { resize: vertical; min-height: 60px; }
+    .form-row .hint { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+    .form-row-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .modal-footer {
+      display: flex; gap: 10px; justify-content: flex-end;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+    }
+    .modal-cancel {
+      padding: 8px 18px;
+      font-size: 13.5px; font-weight: 500; font-family: 'Inter', sans-serif;
+      border: 1.5px solid var(--border); border-radius: 7px;
+      background: none; cursor: pointer; color: var(--muted);
+    }
+    .modal-cancel:hover { background: var(--bg); }
+    .modal-save {
+      padding: 8px 20px;
+      font-size: 13.5px; font-weight: 600; font-family: 'Inter', sans-serif;
+      background: var(--teal); color: #fff;
+      border: none; border-radius: 7px; cursor: pointer;
+    }
+    .modal-save:hover { background: var(--teal-dark); }
+    .modal-save:disabled { opacity: .5; cursor: default; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #1a1a1a; color: #fff;
+      font-size: 13.5px; font-weight: 500;
+      padding: 10px 20px; border-radius: 8px;
+      z-index: 999; opacity: 0; transition: opacity .2s;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .streak-row { flex-direction: column; align-items: flex-start; gap: 16px; }
+      .manage-table .hide-mobile { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    LinkedIn Engage
+  </div>
+  <nav>
+    <button id="navDashboard" class="active" onclick="switchView('dashboard')">Dashboard</button>
+    <button id="navManage" onclick="switchView('manage')">Manage List</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- Setup Banner -->
+  <div class="setup-banner" id="setupBanner">
+    <h4>One-time setup required</h4>
+    <p>Paste your Google Apps Script Web App URL below. You only need to do this once — it's saved in your browser.</p>
+    <div class="url-row">
+      <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      <button class="save-url-btn" onclick="saveScriptUrl()">Save</button>
+    </div>
+  </div>
+
+  <!-- Dashboard View -->
+  <div id="viewDashboard" class="view visible">
+
+    <!-- Streak Card -->
+    <div class="card streak-row" id="streakCard">
+      <div class="streak-ring-wrap">
+        <svg viewBox="0 0 100 100">
+          <circle class="streak-ring-bg" cx="50" cy="50" r="42" />
+          <circle class="streak-ring-fill" id="ringFill" cx="50" cy="50" r="42"
+            stroke-dasharray="263.9"
+            stroke-dashoffset="263.9" />
+        </svg>
+        <div class="streak-number">
+          <span class="streak-num" id="streakNum">0</span>
+          <span class="streak-label-small">days</span>
+        </div>
+      </div>
+      <div class="streak-meta">
+        <h2 id="streakHeadline">Start your streak today</h2>
+        <p id="streakSubtext">No engagement sessions yet.</p>
+        <div id="alreadyBadge" class="already-badge" style="display:none">
+          ✓ Batch opened today
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar" id="filterBar"></div>
+
+    <!-- CTA Card -->
+    <div class="card cta-card" id="ctaCard">
+      <div class="batch-meta">
+        <span class="batch-count" id="batchCount">Loading...</span>
+        <button class="preview-toggle" id="previewToggle" onclick="togglePreview()">Show list ▾</button>
+      </div>
+      <div class="batch-preview" id="batchPreview"></div>
+      <button class="open-btn" id="openBtn" onclick="openBatch()">
+        <span class="btn-icon">⚡</span>
+        Open Today's Batch
+      </button>
+    </div>
+
+    <!-- Activity Log Card -->
+    <div class="card" id="logCard">
+      <div class="section-head">
+        <span class="section-title">Recent Activity</span>
+      </div>
+      <div id="logContent">
+        <div class="loading-state"><div class="spinner"></div>Loading...</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Manage View -->
+  <div id="viewManage" class="view">
+    <div class="manage-header">
+      <input class="search-input" type="text" id="searchInput" placeholder="Search by name, URL, or category..." oninput="renderManage()" />
+      <span class="profiles-count" id="profilesCount"></span>
+      <button class="add-btn" onclick="openModal(null)">+ Add Profile</button>
+    </div>
+    <div class="card">
+      <div class="table-scroll">
+        <table class="manage-table" id="manageTable">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th class="hide-mobile">Type</th>
+              <th class="hide-mobile">Category</th>
+              <th class="hide-mobile">Last Opened</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="manageBody"></tbody>
+        </table>
+      </div>
+      <div id="manageEmpty" class="empty-manage" style="display:none">
+        <strong>No profiles yet</strong>
+        Click "Add Profile" to get started. You can add LinkedIn profile URLs and hashtag feeds.
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Add Profile</h3>
+      <button class="modal-close" onclick="closeModal()">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editId" />
+      <div class="form-row">
+        <label>Display Name</label>
+        <input type="text" id="fName" placeholder="e.g. Ankur Warikoo or #systemsthinking" />
+      </div>
+      <div class="form-row-2col">
+        <div class="form-row" style="margin-bottom:0">
+          <label>Type</label>
+          <select id="fType" onchange="autoFormatUrl()">
+            <option value="profile">Profile</option>
+            <option value="hashtag">Hashtag</option>
+          </select>
+        </div>
+        <div class="form-row" style="margin-bottom:0">
+          <label>Category</label>
+          <select id="fCategory">
+            <option value="ICP">ICP</option>
+            <option value="Creator">Creator</option>
+            <option value="Competitor">Competitor</option>
+            <option value="Hashtag">Hashtag</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row" style="margin-top:14px">
+        <label>LinkedIn URL</label>
+        <input type="url" id="fUrl" placeholder="Paste any LinkedIn URL — it will be formatted automatically" oninput="autoFormatUrl()" />
+        <div class="hint" id="urlHint">Paste the profile or hashtag URL and it will be auto-formatted.</div>
+      </div>
+      <div class="form-row">
+        <label>Notes (optional)</label>
+        <textarea id="fNotes" placeholder="What does this person post about?"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-save" id="modalSave" onclick="saveProfile()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+//  Config — paste your Apps Script URL here, or use the
+//  setup banner which saves it to localStorage automatically.
+// ============================================================
+let SCRIPT_URL = localStorage.getItem('linkedInEngageUrl') || '';
+
+const BATCH_SIZE  = 20;
+const CAP_DAYS    = 30; // visual ring cap
+const RING_CIRC   = 2 * Math.PI * 42; // ≈ 263.9
+
+// ---- State -------------------------------------------------
+let profiles    = [];
+let activityLog = [];
+let streak      = 0;
+let lastEngagement = null;
+let activeFilter = 'all';
+let previewOpen  = false;
+let editingId    = null;
+
+// ---- Init --------------------------------------------------
+document.addEventListener('DOMContentLoaded', () => {
+  checkSetup();
+  if (SCRIPT_URL) loadData();
+});
+
+function checkSetup() {
+  if (!SCRIPT_URL) {
+    document.getElementById('setupBanner').classList.add('show');
+  }
+}
+
+function saveScriptUrl() {
+  const url = document.getElementById('scriptUrlInput').value.trim();
+  if (!url.startsWith('https://script.google.com')) {
+    showToast('That doesn\'t look like an Apps Script URL. Check and try again.');
+    return;
+  }
+  SCRIPT_URL = url;
+  localStorage.setItem('linkedInEngageUrl', url);
+  document.getElementById('setupBanner').classList.remove('show');
+  loadData();
+}
+
+// ---- API ---------------------------------------------------
+async function api(action, params = {}) {
+  if (!SCRIPT_URL) throw new Error('Apps Script URL not configured.');
+  const qs = new URLSearchParams({ action, ...params });
+  const res = await fetch(`${SCRIPT_URL}?${qs}`, { redirect: 'follow' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  if (data.error) throw new Error(data.error);
+  return data;
+}
+
+// ---- IST date helper (client-side) -------------------------
+function getISTDateStr() {
+  const now   = new Date();
+  const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+  const ist   = new Date(utcMs + 19800000);
+  return [
+    ist.getFullYear(),
+    String(ist.getMonth() + 1).padStart(2, '0'),
+    String(ist.getDate()).padStart(2, '0')
+  ].join('-');
+}
+
+function formatDisplayDate(dateStr) {
+  if (!dateStr) return 'Never';
+  const [y, m, d] = dateStr.split('-');
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${parseInt(d)} ${months[parseInt(m)-1]} ${y}`;
+}
+
+// ---- Load Data ---------------------------------------------
+async function loadData() {
+  try {
+    const data = await api('getData');
+    profiles    = data.profiles    || [];
+    activityLog = data.activityLog || [];
+    streak      = data.streak      || 0;
+    lastEngagement = data.lastEngagement || null;
+    renderDashboard();
+    renderManage();
+  } catch (err) {
+    document.getElementById('logContent').innerHTML =
+      `<div class="empty-log">Could not load data. Check your Apps Script URL and sheet permissions.<br><small style="color:#999">${err.message}</small></div>`;
+    showToast('Failed to load data. See log for details.');
+  }
+}
+
+// ---- Batch Logic -------------------------------------------
+function selectBatch() {
+  let pool = profiles.filter(p => {
+    if (activeFilter === 'all') return true;
+    return p.category === activeFilter;
+  });
+
+  pool.sort((a, b) => {
+    if (!a.lastOpened && !b.lastOpened) return 0;
+    if (!a.lastOpened) return -1;
+    if (!b.lastOpened) return  1;
+    return a.lastOpened.localeCompare(b.lastOpened);
+  });
+
+  return pool.slice(0, BATCH_SIZE);
+}
+
+async function openBatch() {
+  const batch = selectBatch();
+  if (batch.length === 0) {
+    showToast('No profiles in the current filter. Add some first.');
+    return;
+  }
+
+  // Open all tabs synchronously inside the click handler
+  batch.forEach(p => window.open(p.url, '_blank'));
+
+  const btn = document.getElementById('openBtn');
+  btn.disabled = true;
+  btn.textContent = 'Logging session...';
+
+  const ids = batch.map(p => p.id).join(',');
+
+  try {
+    const result = await api('openBatch', { ids });
+    streak = result.streak;
+    const today = getISTDateStr();
+
+    // Update local state
+    batch.forEach(p => {
+      const match = profiles.find(x => x.id === p.id);
+      if (match) match.lastOpened = today;
+    });
+
+    lastEngagement = today;
+
+    // Prepend to local log
+    activityLog.unshift({
+      date           : today,
+      profilesOpened : batch.map(p => p.name).join(', '),
+      streakDay      : streak,
+      timestamp      : ''
+    });
+
+    renderDashboard();
+    showToast(`${batch.length} tabs opened. Day ${streak} on the board.`);
+  } catch (err) {
+    showToast('Tabs opened but session logging failed. Check your connection.');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<span class="btn-icon">⚡</span> Open Today\'s Batch';
+  }
+}
+
+// ---- Render Dashboard --------------------------------------
+function renderDashboard() {
+  renderStreak();
+  renderFilterBar();
+  renderCTA();
+  renderLog();
+}
+
+function renderStreak() {
+  const num  = document.getElementById('streakNum');
+  const ring = document.getElementById('ringFill');
+  const head = document.getElementById('streakHeadline');
+  const sub  = document.getElementById('streakSubtext');
+  const badge = document.getElementById('alreadyBadge');
+
+  num.textContent = streak;
+
+  // Ring fill: proportional to CAP_DAYS
+  const pct    = Math.min(streak / CAP_DAYS, 1);
+  const offset = RING_CIRC * (1 - pct);
+  ring.style.strokeDashoffset = offset;
+
+  const today = getISTDateStr();
+  const openedToday = activityLog.length > 0 && activityLog[0].date === today;
+
+  if (streak === 0) {
+    head.textContent = 'Start your streak today';
+    sub.textContent  = 'Open your first batch to begin.';
+  } else if (streak === 1) {
+    head.textContent = 'Streak started';
+    sub.textContent  = `Last engagement: ${formatDisplayDate(lastEngagement)}`;
+  } else {
+    head.textContent = `Day ${streak} streak`;
+    sub.textContent  = `Last engagement: ${formatDisplayDate(lastEngagement)}`;
+  }
+
+  badge.style.display = openedToday ? 'inline-flex' : 'none';
+}
+
+function renderFilterBar() {
+  const bar = document.getElementById('filterBar');
+  const cats = ['all', ...new Set(profiles.map(p => p.category).filter(Boolean))];
+
+  const counts = {};
+  profiles.forEach(p => {
+    counts['all'] = (counts['all'] || 0) + 1;
+    counts[p.category] = (counts[p.category] || 0) + 1;
+  });
+
+  bar.innerHTML = cats.map(c => {
+    const label = c === 'all' ? 'All' : c;
+    const count = counts[c] || 0;
+    const active = c === activeFilter ? 'active' : '';
+    return `<button class="filter-chip ${active}" onclick="setFilter('${c}')">${label} <span style="opacity:.65">${count}</span></button>`;
+  }).join('');
+}
+
+function setFilter(cat) {
+  activeFilter = cat;
+  renderFilterBar();
+  renderCTA();
+}
+
+function renderCTA() {
+  const batch = selectBatch();
+  const count = document.getElementById('batchCount');
+  const preview = document.getElementById('batchPreview');
+  const toggle = document.getElementById('previewToggle');
+
+  if (profiles.length === 0) {
+    count.innerHTML = 'No profiles yet — go to <strong>Manage List</strong> to add some.';
+    toggle.style.display = 'none';
+    preview.innerHTML = '';
+    return;
+  }
+
+  const total = activeFilter === 'all' ? profiles.length
+    : profiles.filter(p => p.category === activeFilter).length;
+
+  count.innerHTML = `Opening <strong>${Math.min(batch.length, BATCH_SIZE)}</strong> of ${total} profiles`;
+  toggle.style.display = batch.length > 0 ? 'inline' : 'none';
+
+  preview.innerHTML = batch.map(p =>
+    `<span class="profile-chip">${p.name}</span>`
+  ).join('');
+}
+
+function togglePreview() {
+  previewOpen = !previewOpen;
+  const el = document.getElementById('batchPreview');
+  const btn = document.getElementById('previewToggle');
+  el.classList.toggle('open', previewOpen);
+  btn.textContent = previewOpen ? 'Hide list ▴' : 'Show list ▾';
+}
+
+function renderLog() {
+  const el = document.getElementById('logContent');
+  if (activityLog.length === 0) {
+    el.innerHTML = '<div class="empty-log">No sessions logged yet. Open your first batch to start tracking.</div>';
+    return;
+  }
+
+  const rows = activityLog.slice(0, 15).map(entry => {
+    const names = entry.profilesOpened
+      ? entry.profilesOpened.split(', ').slice(0, 4).join(', ') +
+        (entry.profilesOpened.split(', ').length > 4 ? ` +${entry.profilesOpened.split(', ').length - 4} more` : '')
+      : '';
+    return `
+      <tr>
+        <td class="date-col">${formatDisplayDate(entry.date)}</td>
+        <td class="profiles-list"><strong>${entry.profilesOpened ? entry.profilesOpened.split(', ').length : 0}</strong> opened — ${names}</td>
+        <td class="streak-col"><span class="streak-badge">Day ${entry.streakDay}</span></td>
+      </tr>`;
+  }).join('');
+
+  el.innerHTML = `
+    <table class="log-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Profiles</th>
+          <th style="text-align:center">Streak</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+// ---- Render Manage -----------------------------------------
+function renderManage() {
+  const query = (document.getElementById('searchInput')?.value || '').toLowerCase();
+  const body  = document.getElementById('manageBody');
+  const empty = document.getElementById('manageEmpty');
+  const count = document.getElementById('profilesCount');
+
+  let list = [...profiles];
+  if (query) {
+    list = list.filter(p =>
+      p.name.toLowerCase().includes(query) ||
+      p.url.toLowerCase().includes(query)  ||
+      (p.category || '').toLowerCase().includes(query)
+    );
+  }
+
+  count.textContent = `${profiles.length} profile${profiles.length !== 1 ? 's' : ''}`;
+
+  if (list.length === 0) {
+    body.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  body.innerHTML = list.map(p => `
+    <tr>
+      <td>
+        <a href="${escHtml(p.url)}" target="_blank" rel="noopener"
+           style="color:var(--teal);font-weight:600;text-decoration:none;font-size:13px">${escHtml(p.name)}</a>
+        ${p.notes ? `<div style="font-size:11.5px;color:var(--muted);margin-top:2px">${escHtml(p.notes)}</div>` : ''}
+      </td>
+      <td class="hide-mobile"><span class="type-badge ${p.type}">${p.type}</span></td>
+      <td class="hide-mobile"><span class="cat-badge">${escHtml(p.category || '')}</span></td>
+      <td class="hide-mobile last-opened">${formatDisplayDate(p.lastOpened)}</td>
+      <td style="white-space:nowrap">
+        <button class="action-btn edit-btn" onclick="openModal('${escHtml(p.id)}')">Edit</button>
+        <button class="action-btn del-btn"  onclick="confirmDelete('${escHtml(p.id)}', '${escHtml(p.name)}')">Remove</button>
+      </td>
+    </tr>`).join('');
+}
+
+function escHtml(str) {
+  return String(str || '')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;');
+}
+
+// ---- Modal -------------------------------------------------
+function openModal(id) {
+  editingId = id;
+  const modal = document.getElementById('modal');
+  const overlay = document.getElementById('modalOverlay');
+  document.getElementById('modalTitle').textContent = id ? 'Edit Profile' : 'Add Profile';
+
+  if (id) {
+    const p = profiles.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('editId').value    = p.id;
+    document.getElementById('fName').value     = p.name;
+    document.getElementById('fType').value     = p.type;
+    document.getElementById('fCategory').value = p.category || 'ICP';
+    document.getElementById('fUrl').value      = p.url;
+    document.getElementById('fNotes').value    = p.notes || '';
+  } else {
+    document.getElementById('editId').value    = '';
+    document.getElementById('fName').value     = '';
+    document.getElementById('fType').value     = 'profile';
+    document.getElementById('fCategory').value = 'ICP';
+    document.getElementById('fUrl').value      = '';
+    document.getElementById('fNotes').value    = '';
+  }
+  updateUrlHint();
+  overlay.classList.add('open');
+  document.getElementById('fName').focus();
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  editingId = null;
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+function autoFormatUrl() {
+  updateUrlHint();
+}
+
+function updateUrlHint() {
+  const type = document.getElementById('fType').value;
+  const hint = document.getElementById('urlHint');
+  if (type === 'profile') {
+    hint.textContent = 'Paste any /in/ URL — it will be formatted to show recent activity.';
+  } else {
+    hint.textContent = 'Paste any hashtag feed URL or type just the tag (e.g. systemsthinking).';
+  }
+}
+
+function buildFinalUrl(raw, type) {
+  raw = raw.trim();
+  if (type === 'profile') {
+    const match = raw.match(/linkedin\.com\/in\/([^/?#]+)/);
+    if (match) return `https://www.linkedin.com/in/${match[1]}/recent-activity/all/`;
+    return raw;
+  } else {
+    // hashtag
+    const match = raw.match(/linkedin\.com\/feed\/hashtag\/([^/?#]+)/);
+    if (match) return `https://www.linkedin.com/feed/hashtag/${match[1]}/`;
+    // If they just typed #tagname or tagname
+    const clean = raw.replace(/^#/, '').replace(/\s+/g, '').toLowerCase();
+    if (clean && !clean.includes('/')) return `https://www.linkedin.com/feed/hashtag/${clean}/`;
+    return raw;
+  }
+}
+
+async function saveProfile() {
+  const name     = document.getElementById('fName').value.trim();
+  const type     = document.getElementById('fType').value;
+  const category = document.getElementById('fCategory').value;
+  const rawUrl   = document.getElementById('fUrl').value.trim();
+  const notes    = document.getElementById('fNotes').value.trim();
+
+  if (!name || !rawUrl) {
+    showToast('Name and URL are required.');
+    return;
+  }
+
+  const url = buildFinalUrl(rawUrl, type);
+  const data = { name, type, url, category, notes };
+
+  const saveBtn = document.getElementById('modalSave');
+  saveBtn.disabled = true;
+  saveBtn.textContent = 'Saving...';
+
+  try {
+    if (editingId) {
+      data.id = editingId;
+      await api('updateProfile', { data: encodeURIComponent(JSON.stringify(data)) });
+      const idx = profiles.findIndex(p => p.id === editingId);
+      if (idx !== -1) profiles[idx] = { ...profiles[idx], ...data };
+      showToast('Profile updated.');
+    } else {
+      const result = await api('addProfile', { data: encodeURIComponent(JSON.stringify(data)) });
+      profiles.push({ id: result.id, ...data, lastOpened: '' });
+      showToast('Profile added to rotation.');
+    }
+    closeModal();
+    renderManage();
+    renderFilterBar();
+    renderCTA();
+  } catch (err) {
+    showToast('Save failed: ' + err.message);
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.textContent = 'Save';
+  }
+}
+
+async function confirmDelete(id, name) {
+  if (!confirm(`Remove "${name}" from your list? It will be marked inactive (not permanently deleted).`)) return;
+  try {
+    await api('deleteProfile', { id });
+    profiles = profiles.filter(p => p.id !== id);
+    renderManage();
+    renderFilterBar();
+    renderCTA();
+    showToast(`"${name}" removed from rotation.`);
+  } catch (err) {
+    showToast('Could not remove profile: ' + err.message);
+  }
+}
+
+// ---- View Switching ----------------------------------------
+function switchView(view) {
+  document.getElementById('viewDashboard').classList.toggle('visible', view === 'dashboard');
+  document.getElementById('viewManage').classList.toggle('visible', view === 'manage');
+  document.getElementById('navDashboard').classList.toggle('active', view === 'dashboard');
+  document.getElementById('navManage').classList.toggle('active', view === 'manage');
+  if (view === 'manage') renderManage();
+}
+
+// ---- Toast -------------------------------------------------
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+}
+</script>
+</body>
+</html>
