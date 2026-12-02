@@ -177,6 +177,29 @@
       margin-top: 8px;
     }
 
+    /* -- Goal Card -- */
+    .goal-card { padding: 22px 24px; margin-bottom: 16px; }
+    .goal-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .goal-title { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+    .goal-figure { font-size: 34px; font-weight: 800; color: var(--teal); letter-spacing: -.5px; line-height: 1.1; margin-top: 6px; }
+    .goal-figure span { font-size: 16px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+    .goal-pct { font-size: 20px; font-weight: 800; color: var(--teal); }
+    .goal-bar { height: 12px; background: var(--teal-light); border-radius: 20px; overflow: hidden; margin: 14px 0 16px; }
+    .goal-bar-fill { height: 100%; width: 0; background: var(--yellow); border-radius: 20px; transition: width .6s cubic-bezier(.4,0,.2,1); }
+    .goal-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+    .goal-stat { background: var(--bg); border-radius: 8px; padding: 10px 12px; }
+    .goal-stat b { display: block; font-size: 17px; font-weight: 700; color: var(--text); }
+    .goal-stat small { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+    .goal-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; border-top: 1px solid var(--border); padding-top: 16px; }
+    .goal-form label { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 4px; }
+    .goal-form input { padding: 9px 12px; font-size: 14px; font-family: 'Inter', sans-serif; border: 1.5px solid var(--border); border-radius: 7px; outline: none; }
+    .goal-form input:focus { border-color: var(--teal); }
+    .goal-form input[type=number] { width: 120px; }
+    .goal-save { padding: 10px 18px; background: var(--teal); color: #fff; font-size: 13.5px; font-weight: 600; font-family: 'Inter', sans-serif; border: none; border-radius: 7px; cursor: pointer; }
+    .goal-save:hover { background: var(--teal-dark); }
+    .goal-save:disabled { opacity: .5; cursor: default; }
+    .goal-hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
     /* ── Filter Bar ── */
     .filter-bar {
       display: flex;
@@ -530,9 +553,9 @@
   <!-- Setup Banner -->
   <div class="setup-banner" id="setupBanner">
     <h4>One-time setup required</h4>
-    <p>Paste your Google Apps Script Web App URL below. You only need to do this once — it's saved in your browser.</p>
+    <p>Paste your Google Apps Script Web App URL below. You only need to do this once - it's saved in your browser.</p>
     <div class="url-row">
-      <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/AKfycbxw7imh9Zg14qbZmAK8EoNgH12MXAL5dNaTYVvmslxGqgEFzafqlQF4Vk37KL4tqY1uTw/exec" />
+      <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
       <button class="save-url-btn" onclick="saveScriptUrl()">Save</button>
     </div>
   </div>
@@ -561,6 +584,33 @@
           ✓ Batch opened today
         </div>
       </div>
+    </div>
+
+    <!-- Goal Card -->
+    <div class="card goal-card" id="goalCard">
+      <div class="goal-top">
+        <span class="goal-title">Goal: <span id="goalTarget">10,000</span> comments</span>
+        <span class="goal-pct" id="goalPct">0%</span>
+      </div>
+      <div class="goal-figure"><span id="goalTotal" style="font-size:34px;color:var(--teal);font-weight:800">0</span> <span>of <span id="goalTarget2">10,000</span></span></div>
+      <div class="goal-bar"><div class="goal-bar-fill" id="goalBar"></div></div>
+      <div class="goal-stats">
+        <div class="goal-stat"><b id="goalRemaining">10,000</b><small>Remaining</small></div>
+        <div class="goal-stat"><b id="goalAvg">0</b><small>Daily average</small></div>
+        <div class="goal-stat"><b id="goalEta">-</b><small>Finish at this pace</small></div>
+      </div>
+      <div class="goal-form">
+        <div>
+          <label for="cDate">Date</label>
+          <input type="date" id="cDate" onchange="prefillCount()" />
+        </div>
+        <div>
+          <label for="cCount">Comments that day</label>
+          <input type="number" id="cCount" min="0" max="1000" placeholder="0" />
+        </div>
+        <button class="goal-save" id="cSave" onclick="saveComments()">Save count</button>
+      </div>
+      <div class="goal-hint">Saving a date again replaces that day's number, so you can correct it anytime.</div>
     </div>
 
     <!-- Filter Bar -->
@@ -656,7 +706,7 @@
       </div>
       <div class="form-row" style="margin-top:14px">
         <label>LinkedIn URL</label>
-        <input type="url" id="fUrl" placeholder="Paste any LinkedIn URL — it will be formatted automatically" oninput="autoFormatUrl()" />
+        <input type="url" id="fUrl" placeholder="Paste any LinkedIn URL - it will be formatted automatically" oninput="autoFormatUrl()" />
         <div class="hint" id="urlHint">Paste the profile or hashtag URL and it will be auto-formatted.</div>
       </div>
       <div class="form-row">
@@ -676,7 +726,7 @@
 
 <script>
 // ============================================================
-//  Config — paste your Apps Script URL here, or use the
+//  Config - paste your Apps Script URL here, or use the
 //  setup banner which saves it to localStorage automatically.
 // ============================================================
 let SCRIPT_URL = localStorage.getItem('linkedInEngageUrl') || '';
@@ -693,6 +743,7 @@ let lastEngagement = null;
 let activeFilter = 'all';
 let previewOpen  = false;
 let editingId    = null;
+let comments     = { goal: 10000, total: 0, days: [] };
 
 // ---- Init --------------------------------------------------
 document.addEventListener('DOMContentLoaded', () => {
@@ -756,6 +807,7 @@ async function loadData() {
     activityLog = data.activityLog || [];
     streak      = data.streak      || 0;
     lastEngagement = data.lastEngagement || null;
+    comments       = data.comments || comments;
     renderDashboard();
     renderManage();
   } catch (err) {
@@ -832,6 +884,7 @@ async function openBatch() {
 // ---- Render Dashboard --------------------------------------
 function renderDashboard() {
   renderStreak();
+  renderGoal();
   renderFilterBar();
   renderCTA();
   renderLog();
@@ -899,7 +952,7 @@ function renderCTA() {
   const toggle = document.getElementById('previewToggle');
 
   if (profiles.length === 0) {
-    count.innerHTML = 'No profiles yet — go to <strong>Manage List</strong> to add some.';
+    count.innerHTML = 'No profiles yet - go to <strong>Manage List</strong> to add some.';
     toggle.style.display = 'none';
     preview.innerHTML = '';
     return;
@@ -939,7 +992,7 @@ function renderLog() {
     return `
       <tr>
         <td class="date-col">${formatDisplayDate(entry.date)}</td>
-        <td class="profiles-list"><strong>${entry.profilesOpened ? entry.profilesOpened.split(', ').length : 0}</strong> opened — ${names}</td>
+        <td class="profiles-list"><strong>${entry.profilesOpened ? entry.profilesOpened.split(', ').length : 0}</strong> opened - ${names}</td>
         <td class="streak-col"><span class="streak-badge">Day ${entry.streakDay}</span></td>
       </tr>`;
   }).join('');
@@ -955,6 +1008,84 @@ function renderLog() {
       </thead>
       <tbody>${rows}</tbody>
     </table>`;
+}
+
+// ---- Comment Goal ------------------------------------------
+function addDaysStr(dateStr, n) {
+  const d = new Date(dateStr + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().split('T')[0];
+}
+
+function daysBetween(a, b) {
+  return Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 86400000);
+}
+
+function renderGoal() {
+  const goal  = comments.goal || 10000;
+  const total = comments.total || 0;
+  const today = getISTDateStr();
+  const fmt   = n => Number(n).toLocaleString('en-IN');
+
+  document.getElementById('goalTarget').textContent  = fmt(goal);
+  document.getElementById('goalTarget2').textContent = fmt(goal);
+  document.getElementById('goalTotal').textContent   = fmt(total);
+
+  const pct = Math.min(total / goal * 100, 100);
+  document.getElementById('goalPct').textContent = (pct < 10 ? pct.toFixed(1) : Math.round(pct)) + '%';
+  document.getElementById('goalBar').style.width = pct + '%';
+  document.getElementById('goalRemaining').textContent = fmt(Math.max(goal - total, 0));
+
+  const days = comments.days || [];
+  let avg = 0, eta = '-';
+  if (days.length > 0 && total > 0) {
+    const span = Math.max(daysBetween(days[0].date, today), 0) + 1;
+    avg = total / span;
+    if (total >= goal) {
+      eta = 'Goal reached';
+    } else if (avg > 0) {
+      eta = formatDisplayDate(addDaysStr(today, Math.ceil((goal - total) / avg)));
+    }
+  }
+  document.getElementById('goalAvg').textContent = avg ? avg.toFixed(1) : '0';
+  document.getElementById('goalEta').textContent = eta;
+
+  const dateInput = document.getElementById('cDate');
+  if (!dateInput.value) dateInput.value = today;
+  prefillCount();
+}
+
+function prefillCount() {
+  const date  = document.getElementById('cDate').value;
+  const match = (comments.days || []).find(d => d.date === date);
+  document.getElementById('cCount').value = match ? match.count : '';
+}
+
+async function saveComments() {
+  const date  = document.getElementById('cDate').value;
+  const count = document.getElementById('cCount').value;
+  if (!date || count === '' || Number(count) < 0) {
+    showToast('Pick a date and enter a count.');
+    return;
+  }
+  const btn = document.getElementById('cSave');
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+  try {
+    await api('logComments', { date, count });
+    const n   = Math.round(Number(count));
+    const hit = comments.days.find(d => d.date === date);
+    if (hit) hit.count = n; else comments.days.push({ date, count: n });
+    comments.days.sort((a, b) => a.date.localeCompare(b.date));
+    comments.total = comments.days.reduce((sum, d) => sum + d.count, 0);
+    renderGoal();
+    showToast('Saved ' + n + ' comments for ' + formatDisplayDate(date) + '.');
+  } catch (err) {
+    showToast('Could not save: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Save count';
+  }
 }
 
 // ---- Render Manage -----------------------------------------
@@ -1052,7 +1183,7 @@ function updateUrlHint() {
   const type = document.getElementById('fType').value;
   const hint = document.getElementById('urlHint');
   if (type === 'profile') {
-    hint.textContent = 'Paste any /in/ URL — it will be formatted to show recent activity.';
+    hint.textContent = 'Paste any /in/ URL - it will be formatted to show recent activity.';
   } else {
     hint.textContent = 'Paste any hashtag feed URL or type just the tag (e.g. systemsthinking).';
   }
